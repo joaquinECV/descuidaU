@@ -59,6 +59,8 @@ key.properties
 
 # Local tools & dumps
 .opencode/
+.github/modernize/
+AGENTS.md
 opencode.json
 skills-lock.json
 descuidau.xml
