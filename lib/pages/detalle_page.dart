@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:descuidau/constants.dart';
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../services/fs_service.dart';
-import '../theme/app_theme.dart';
 import 'dart:typed_data';
 
 class DetallePage extends StatefulWidget {
@@ -44,7 +44,7 @@ class _DetallePageState extends State<DetallePage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('${widget.data['titulo']} ha sido devuelto'),
-          backgroundColor: AppTheme.mediumGreen,
+          backgroundColor: kSecondaryColor,
         ),
       );
     } catch (e) {
@@ -55,7 +55,7 @@ class _DetallePageState extends State<DetallePage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('No se pudo actualizar el estado.'),
-          backgroundColor: AppTheme.perdidoColor,
+          backgroundColor: kPrimaryColor,
         ),
       );
     }
@@ -76,7 +76,7 @@ class _DetallePageState extends State<DetallePage> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: AppTheme.perdidoColor,
+              backgroundColor: kPerdidoColor,
             ),
             onPressed: () => Navigator.pop(context, true),
             child: Text('Eliminar'),
@@ -108,7 +108,7 @@ class _DetallePageState extends State<DetallePage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error al eliminar la publicación.'),
-          backgroundColor: AppTheme.perdidoColor,
+          backgroundColor: kPerdidoColor,
         ),
       );
     }
@@ -179,7 +179,7 @@ class _DetallePageState extends State<DetallePage> {
                 padding:
                     EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: esPerdido ? AppTheme.perdidoBg : AppTheme.encontradoBg,
+                  color: esPerdido ? kPerdidoBgColor : kEncontradoBgColor,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -188,8 +188,8 @@ class _DetallePageState extends State<DetallePage> {
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
                     color: esPerdido
-                        ? AppTheme.perdidoColor
-                        : AppTheme.encontradoColor,
+                        ? kPerdidoColor
+                        : kEncontradoColor,
                   ),
                 ),
               ),
@@ -199,7 +199,7 @@ class _DetallePageState extends State<DetallePage> {
                     EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: esDevuelto
-                      ? AppTheme.devueltoBg
+                      ? kDevueltoBgColor
                       : Color(0xFFE0F2F1),
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -210,8 +210,8 @@ class _DetallePageState extends State<DetallePage> {
                       esDevuelto ? Icons.check_circle : Icons.schedule,
                       size: 16,
                       color: esDevuelto
-                          ? AppTheme.devueltoColor
-                          : AppTheme.accentMint,
+                          ? kDevueltoColor
+                          : kAccentColor,
                     ),
                     SizedBox(width: 6),
                     Text(
@@ -220,8 +220,8 @@ class _DetallePageState extends State<DetallePage> {
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
                         color: esDevuelto
-                            ? AppTheme.devueltoColor
-                            : AppTheme.accentMint,
+                            ? kDevueltoColor
+                            : kAccentColor,
                       ),
                     ),
                   ],
@@ -248,25 +248,25 @@ class _DetallePageState extends State<DetallePage> {
                   ListTile(
                     title: Text('Categoría', style: TextStyle(fontSize: 12, color: Colors.grey.shade600),),
                     subtitle: Text(categoria, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.black87),),
-                    leading: Icon(Icons.category, size: 20, color: AppTheme.mediumGreen),
+                    leading: Icon(Icons.category, size: 20, color: kSecondaryColor),
                   ),
                   Divider(),
                   ListTile(
                     title: Text('Lugar', style: TextStyle(fontSize: 12, color: Colors.grey.shade600),),
                     subtitle: Text(lugar, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.black87),),
-                    leading: Icon(Icons.place_outlined, size: 20, color: AppTheme.mediumGreen),
+                    leading: Icon(Icons.place_outlined, size: 20, color: kSecondaryColor),
                   ),
                   Divider(),
                   ListTile(
                     title: Text('Fecha y Hora', style: TextStyle(fontSize: 12, color: Colors.grey.shade600),),
                     subtitle: Text(fechaHora, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.black87),),
-                    leading: Icon(Icons.access_time_outlined, size: 20, color: AppTheme.mediumGreen),
+                    leading: Icon(Icons.access_time_outlined, size: 20, color: kSecondaryColor),
                   ),
                   Divider(),
                   ListTile(
                     title: Text('Publicado por', style: TextStyle(fontSize: 12, color: Colors.grey.shade600),),
                     subtitle: Text(autorNombre, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.black87),),
-                    leading: Icon(Icons.person_outline, size: 20, color: AppTheme.mediumGreen),
+                    leading: Icon(Icons.person_outline, size: 20, color: kSecondaryColor),
                   ),
                 ],
               ),
@@ -285,7 +285,7 @@ class _DetallePageState extends State<DetallePage> {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryGreen,
+                      color: kPrimaryColor,
                     ),
                   ),
                   SizedBox(height: 8),
@@ -308,6 +308,13 @@ class _DetallePageState extends State<DetallePage> {
                 height: 50,
                 child: FilledButton.icon(
                   onPressed: _procesando ? null : _marcarDevuelto,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: kSecondaryColor,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                   icon: Icon(Icons.check_circle_outline_rounded),
                   label: Text('Marcar como Devuelto'),
                 ),
@@ -318,9 +325,9 @@ class _DetallePageState extends State<DetallePage> {
               child: OutlinedButton.icon(
                 onPressed: _procesando ? null : _confirmarYBorrar,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.perdidoColor,
+                  foregroundColor: kPerdidoColor,
                   side: BorderSide(
-                    color: AppTheme.perdidoColor,
+                    color: kPerdidoColor,
                     width: 1.5,
                   ),
                   shape: RoundedRectangleBorder(

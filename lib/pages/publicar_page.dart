@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:descuidau/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import '../services/auth_service.dart';
 import '../services/fs_service.dart';
-import '../theme/app_theme.dart';
 
 class PublicarPage extends StatefulWidget {
   const PublicarPage({super.key});
@@ -55,7 +55,7 @@ class _PublicarPageState extends State<PublicarPage> {
       context: context,
       initialDate: _fechaSeleccionada,
       firstDate: DateTime(2026),
-      lastDate: DateTime.now().add(const Duration(days: 1)),
+      lastDate: DateTime.now().add(Duration(days: 1)),
     );
     if (fecha == null || !mounted) return;
 
@@ -140,22 +140,22 @@ class _PublicarPageState extends State<PublicarPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.camera_alt_rounded,
-                  color: AppTheme.primaryGreen,
+                  color: kPrimaryColor,
                 ),
-                title: const Text('Tomar foto con la cámara'),
+                title: Text('Tomar foto con la cámara'),
                 onTap: () {
                   Navigator.pop(context);
                   _obtenerImagen(ImageSource.camera);
                 },
               ),
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.photo_library_rounded,
-                  color: AppTheme.primaryGreen,
+                  color: kPrimaryColor,
                 ),
-                title: const Text('Seleccionar desde la galería'),
+                title: Text('Seleccionar desde la galería'),
                 onTap: () {
                   Navigator.pop(context);
                   _obtenerImagen(ImageSource.gallery);
@@ -219,7 +219,7 @@ class _PublicarPageState extends State<PublicarPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error al guardar la publicación. Intenta nuevamente.'),
-          backgroundColor: AppTheme.perdidoColor,
+          backgroundColor: kPerdidoColor,
         ),
       );
     }
@@ -246,7 +246,7 @@ class _PublicarPageState extends State<PublicarPage> {
                   border: Border.all(
                     color: _errorFoto != null
                         ? Colors.redAccent
-                        : AppTheme.mediumGreen.withValues(alpha: 0.4),
+                        : kPrimaryColor.withValues(alpha: 0.4),
                     width: _errorFoto != null ? 1.8 : 1.2,
                   ),
                 ),
@@ -290,7 +290,7 @@ class _PublicarPageState extends State<PublicarPage> {
                           Icon(
                             Icons.add_a_photo_rounded,
                             size: 44,
-                            color: AppTheme.mediumGreen,
+                            color: kPrimaryColor,
                           ),
                           SizedBox(height: 8),
                           Text(
@@ -298,7 +298,7 @@ class _PublicarPageState extends State<PublicarPage> {
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
-                              color: AppTheme.primaryGreen,
+                              color: kPrimaryColor,
                             ),
                           ),
                           SizedBox(height: 4),

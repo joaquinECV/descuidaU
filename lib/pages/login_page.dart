@@ -1,6 +1,8 @@
+import 'package:descuidau/constants.dart';
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
-import '../theme/app_theme.dart';
+
+
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -62,10 +64,10 @@ class _LoginPageState extends State<LoginPage> {
                   Container(
                     padding: EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: AppTheme.softBackground,
+                      color: kBackgroundColor,
                       borderRadius: BorderRadius.circular(22),
                       border: Border.all(
-                        color: AppTheme.mediumGreen.withValues(alpha: 0.18),
+                        color: kSecondaryColor.withValues(alpha: 0.18),
                       ),
                     ),
                     child: Column(
@@ -77,7 +79,7 @@ class _LoginPageState extends State<LoginPage> {
                           style: TextStyle(
                             fontSize: 21,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryGreen,
+                            color: kPrimaryColor,
                           ),
                         ),
                         SizedBox(height: 8),
@@ -96,18 +98,18 @@ class _LoginPageState extends State<LoginPage> {
                             padding: EdgeInsets.all(12),
                             margin: EdgeInsets.only(bottom: 16),
                             decoration: BoxDecoration(
-                              color: AppTheme.perdidoBg,
+                              color: kPerdidoBgColor,
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
                                 color:
-                                    AppTheme.perdidoColor.withValues(alpha: 0.4),
+                                    kPerdidoColor.withValues(alpha: 0.4),
                               ),
                             ),
                             child: Row(
                               children: [
                                 Icon(
                                   Icons.error_outline,
-                                  color: AppTheme.perdidoColor,
+                                  color: kPerdidoColor,
                                   size: 20,
                                 ),
                                 SizedBox(width: 8),
@@ -115,7 +117,7 @@ class _LoginPageState extends State<LoginPage> {
                                   child: Text(
                                     _mensajeError!,
                                     style: TextStyle(
-                                      color: AppTheme.perdidoColor,
+                                      color: kPerdidoColor,
                                       fontSize: 13,
                                     ),
                                   ),
@@ -139,7 +141,7 @@ class _LoginPageState extends State<LoginPage> {
                                     horizontal: 16,
                                   ),
                                   side: BorderSide(
-                                    color: AppTheme.mediumGreen,
+                                    color: kSecondaryColor,
                                     width: 1.5,
                                   ),
                                   shape: RoundedRectangleBorder(
@@ -157,7 +159,7 @@ class _LoginPageState extends State<LoginPage> {
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
-                                    color: AppTheme.primaryGreen,
+                                    color: kPrimaryColor,
                                   ),
                                 ),
                               ),

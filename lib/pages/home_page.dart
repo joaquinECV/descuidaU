@@ -1,10 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:descuidau/constants.dart';
 import 'package:descuidau/pages/detalle_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../services/fs_service.dart';
-import '../theme/app_theme.dart';
 import '../widgets/publicacion_card.dart';
 import 'publicar_page.dart';
 
@@ -73,7 +73,7 @@ class _HomePageState extends State<HomePage> {
         children: paginas,
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppTheme.primaryGreen,
+        backgroundColor: kPrimaryColor,
         foregroundColor: Colors.white,
         icon: Icon(Icons.add_a_photo_outlined),
         label: Text('Publicar'),
@@ -96,12 +96,12 @@ class _HomePageState extends State<HomePage> {
         destinations: [
           NavigationDestination(
             icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore_rounded, color: AppTheme.primaryGreen),
+            selectedIcon: Icon(Icons.explore_rounded, color: kPrimaryColor),
             label: 'Explorar',
           ),
           NavigationDestination(
             icon: Icon(Icons.folder_shared_outlined),
-            selectedIcon: Icon(Icons.folder_shared_rounded, color: AppTheme.primaryGreen),
+            selectedIcon: Icon(Icons.folder_shared_rounded, color: kPrimaryColor),
             label: 'Mis Publicaciones',
           ),
         ],

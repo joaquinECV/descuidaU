@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:descuidau/constants.dart';
 import 'package:flutter/material.dart';
-import '../theme/app_theme.dart';
 import 'dart:typed_data';
 
 class PublicacionCard extends StatelessWidget {
@@ -33,12 +33,12 @@ class PublicacionCard extends StatelessWidget {
     final bool esDevuelto = estado == 'Devuelto';
     final bool esPerdido = tipo == 'Perdido';
 
-    final Color tipoColor = esPerdido ? AppTheme.perdidoColor : AppTheme.encontradoColor;
-    final Color tipoBg = esPerdido ? AppTheme.perdidoBg : AppTheme.encontradoBg;
+    final Color tipoColor = esPerdido ? kPerdidoColor : kEncontradoColor;
+    final Color tipoBg = esPerdido ? kPerdidoBgColor : kEncontradoBgColor;
 
     return Card(
       margin: EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-      color: esDevuelto ? Color(0xFFF5F7F6) : AppTheme.cardSurface,
+      color: Color(0xFFF5F7F6),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
@@ -83,7 +83,7 @@ class PublicacionCard extends StatelessWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: esDevuelto ? AppTheme.devueltoBg : tipoBg,
+                            color: esDevuelto ? kDevueltoBgColor : tipoBg,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -92,7 +92,7 @@ class PublicacionCard extends StatelessWidget {
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: esDevuelto
-                                  ? AppTheme.devueltoColor
+                                  ? kDevueltoColor
                                   : tipoColor,
                             ),
                           ),
@@ -105,13 +105,13 @@ class PublicacionCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: esDevuelto
-                                ? AppTheme.devueltoBg
+                                ? kDevueltoBgColor
                                 : Color(0xFFE0F2F1),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                               color: esDevuelto
-                                  ? AppTheme.devueltoColor.withValues(alpha: 0.4)
-                                  : AppTheme.accentMint.withValues(alpha: 0.4),
+                                  ? kDevueltoColor
+                                  : kAccentColor,
                             ),
                           ),
                           child: Row(
@@ -123,8 +123,8 @@ class PublicacionCard extends StatelessWidget {
                                     : Icons.schedule,
                                 size: 12,
                                 color: esDevuelto
-                                    ? AppTheme.devueltoColor
-                                    : AppTheme.accentMint,
+                                    ? kDevueltoColor
+                                    : kAccentColor,
                               ),
                               SizedBox(width: 4),
                               Text(
@@ -133,8 +133,8 @@ class PublicacionCard extends StatelessWidget {
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                   color: esDevuelto
-                                      ? AppTheme.devueltoColor
-                                      : AppTheme.accentMint,
+                                      ? kDevueltoColor
+                                      : kAccentColor,
                                 ),
                               ),
                             ],
@@ -151,7 +151,7 @@ class PublicacionCard extends StatelessWidget {
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: esDevuelto
-                            ? AppTheme.devueltoColor
+                            ? kDevueltoColor
                             : Colors.black87,
                       ),
                     ),
