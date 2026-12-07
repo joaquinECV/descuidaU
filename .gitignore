@@ -46,3 +46,21 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+.agents/
+
+# Firebase & Secrets
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+lib/firebase_options.dart
+.env*
+*.jks
+*.keystore
+key.properties
+
+# Local tools & dumps
+.opencode/
+opencode.json
+skills-lock.json
+descuidau.xml
+repomix-output.xml
+

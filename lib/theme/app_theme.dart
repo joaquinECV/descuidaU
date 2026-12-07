@@ -1,96 +1,38 @@
 import 'package:flutter/material.dart';
 
-class AppTheme {
-  static const Color primaryGreen = Color(0xFF1B5E20);
-  static const Color mediumGreen = Color(0xFF2E7D32);
-  static const Color accentMint = Color(0xFF00897B);
-  static const Color softBackground = Color(0xFFF2F7F4);
-  static const Color cardSurface = Colors.white;
+/// Fuente única de verdad para la paleta y los estilos de descuidaU.
+///
+/// Toda pantalla o widget debe consumir [AppTheme] en lugar de declarar
+/// colores propios, de modo que un cambio de identidad visual se aplique
+/// en un solo archivo.
+abstract final class AppTheme {
+  // --- Identidad de marca -------------------------------------------------
+  static const Color primario = Color(0xFF1B5E20);
+  static const Color secundario = Color(0xFF2E7D32);
+  static const Color acento = Color(0xFF00897B);
 
-  static const Color perdidoColor = Color(0xFFD84315);
-  static const Color perdidoBg = Color(0xFFFBE9E7);
-  static const Color encontradoColor = Color(0xFF1B5E20);
-  static const Color encontradoBg = Color(0xFFE8F5E9);
-  static const Color devueltoColor = Color(0xFF546E7A);
-  static const Color devueltoBg = Color(0xFFECEFF1);
+  // --- Superficies --------------------------------------------------------
+  static const Color fondo = Color(0xFFF2F7F4);
+  static const Color superficieTarjeta = Color(0xFFF5F7F6);
+  static const Color indicador = Color(0xFFC8E6C9);
 
-  static ThemeData get lightTheme {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: primaryGreen,
-      primary: primaryGreen,
-      secondary: accentMint,
-      surface: softBackground,
-    );
+  // --- Estados del objeto -------------------------------------------------
+  static const Color perdido = Color(0xFFD84315);
+  static const Color perdidoFondo = Color(0xFFFBE9E7);
+  static const Color encontrado = Color(0xFF1B5E20);
+  static const Color encontradoFondo = Color(0xFFE8F5E9);
+  static const Color devuelto = Color(0xFF546E7A);
+  static const Color devueltoFondo = Color(0xFFECEFF1);
+  static const Color vigenteFondo = Color(0xFFE0F2F1);
 
+  /// `ThemeData` global de la aplicación (Material 3).
+  static ThemeData get claro {
     return ThemeData(
-      useMaterial3: true,
-      colorScheme: colorScheme,
-      scaffoldBackgroundColor: softBackground,
-      appBarTheme: AppBarTheme(
-        backgroundColor: primaryGreen,
+      colorScheme: ColorScheme.fromSeed(seedColor: primario),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: primario,
         foregroundColor: Colors.white,
-        elevation: 0,
         centerTitle: false,
-      ),
-      cardTheme: CardThemeData(
-        color: cardSurface,
-        elevation: 1.5,
-        shadowColor: primaryGreen.withValues(alpha: 0.3),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: mediumGreen, width: 2),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.redAccent, width: 1.5),
-        ),
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: mediumGreen,
-          foregroundColor: Colors.white,
-          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          textStyle: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: Colors.white,
-        indicatorColor: Color(0xFFC8E6C9),
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return TextStyle(
-              color: primaryGreen,
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-            );
-          }
-          return TextStyle(
-            color: Colors.grey.shade700,
-            fontSize: 12,
-          );
-        }),
       ),
     );
   }

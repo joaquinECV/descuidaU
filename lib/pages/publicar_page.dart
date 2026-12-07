@@ -1,11 +1,12 @@
 import 'dart:typed_data';
-import 'package:cloud_firestore/cloud_firestore.dart';
+
+import 'package:descuidau/models/publicacion.dart';
+import 'package:descuidau/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import '../services/auth_service.dart';
 import '../services/fs_service.dart';
-import '../theme/app_theme.dart';
 
 class PublicarPage extends StatefulWidget {
   const PublicarPage({super.key});
@@ -31,14 +32,15 @@ class _PublicarPageState extends State<PublicarPage> {
   static const int _maxBytesPermitidos = 950 * 1024;
 
   final ImagePicker _picker = ImagePicker();
-  late final Future<QuerySnapshot> _categoriasFuture;
+  late final Future<List<String>> _categoriasFuture;
 
   @override
   void initState() {
     super.initState();
     _categoriasFuture = FsService().getCategorias();
-    _fechaHoraCtrl.text =
-        DateFormat('dd/MM/yyyy HH:mm').format(_fechaSeleccionada);
+    _fechaHoraCtrl.text = DateFormat(
+      'dd/MM/yyyy HH:mm',
+    ).format(_fechaSeleccionada);
   }
 
   @override
@@ -55,7 +57,7 @@ class _PublicarPageState extends State<PublicarPage> {
       context: context,
       initialDate: _fechaSeleccionada,
       firstDate: DateTime(2026),
-      lastDate: DateTime.now().add(const Duration(days: 1)),
+      lastDate: DateTime.now().add(Duration(days: 1)),
     );
     if (fecha == null || !mounted) return;
 
@@ -140,22 +142,22 @@ class _PublicarPageState extends State<PublicarPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.camera_alt_rounded,
-                  color: AppTheme.primaryGreen,
+                  color: AppTheme.primario,
                 ),
-                title: const Text('Tomar foto con la cámara'),
+                title: Text('Tomar foto con la cámara'),
                 onTap: () {
                   Navigator.pop(context);
                   _obtenerImagen(ImageSource.camera);
                 },
               ),
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.photo_library_rounded,
-                  color: AppTheme.primaryGreen,
+                  color: AppTheme.primario,
                 ),
-                title: const Text('Seleccionar desde la galería'),
+                title: Text('Seleccionar desde la galería'),
                 onTap: () {
                   Navigator.pop(context);
                   _obtenerImagen(ImageSource.gallery);
@@ -183,8 +185,7 @@ class _PublicarPageState extends State<PublicarPage> {
 
     if (_fotoBytes!.lengthInBytes > _maxBytesPermitidos) {
       setState(() {
-        _errorFoto =
-            'El tamaño de la foto excede el límite permitido de 1 MB.';
+        _errorFoto = 'El tamaño de la foto excede el límite permitido de 1 MB.';
       });
       return;
     }
@@ -198,15 +199,18 @@ class _PublicarPageState extends State<PublicarPage> {
 
     try {
       await FsService().crearPublicacion(
-        titulo: _tituloCtrl.text.trim(),
-        descripcion: _descripcionCtrl.text.trim(),
-        tipo: _tipoSeleccionado!,
-        categoria: _categoriaSeleccionada!,
-        lugar: _lugarCtrl.text.trim(),
-        fechaHora: _fechaHoraCtrl.text.trim(),
-        fotoBytes: _fotoBytes!,
-        autorNombre: usuario.displayName ?? usuario.email ?? 'Usuario Campus',
-        autorUid: usuario.uid,
+        Publicacion(
+          titulo: _tituloCtrl.text.trim(),
+          descripcion: _descripcionCtrl.text.trim(),
+          tipo: TipoPublicacion.desdeCodigo(_tipoSeleccionado),
+          categoria: _categoriaSeleccionada!,
+          lugar: _lugarCtrl.text.trim(),
+          fechaHora: _fechaHoraCtrl.text.trim(),
+          estado: EstadoPublicacion.vigente,
+          foto: _fotoBytes,
+          autorNombre: usuario.displayName ?? usuario.email ?? 'Usuario Campus',
+          autorUid: usuario.uid,
+        ),
       );
 
       if (!mounted) return;
@@ -219,7 +223,7 @@ class _PublicarPageState extends State<PublicarPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error al guardar la publicación. Intenta nuevamente.'),
-          backgroundColor: AppTheme.perdidoColor,
+          backgroundColor: AppTheme.perdido,
         ),
       );
     }
@@ -228,9 +232,7 @@ class _PublicarPageState extends State<PublicarPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Nueva Publicación'),
-      ),
+      appBar: AppBar(title: Text('Nueva Publicación')),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -246,7 +248,7 @@ class _PublicarPageState extends State<PublicarPage> {
                   border: Border.all(
                     color: _errorFoto != null
                         ? Colors.redAccent
-                        : AppTheme.mediumGreen.withValues(alpha: 0.4),
+                        : AppTheme.primario.withValues(alpha: 0.4),
                     width: _errorFoto != null ? 1.8 : 1.2,
                   ),
                 ),
@@ -256,10 +258,7 @@ class _PublicarPageState extends State<PublicarPage> {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(15),
-                            child: Image.memory(
-                              _fotoBytes!,
-                              fit: BoxFit.cover,
-                            ),
+                            child: Image.memory(_fotoBytes!, fit: BoxFit.cover),
                           ),
                           Positioned(
                             bottom: 10,
@@ -290,7 +289,7 @@ class _PublicarPageState extends State<PublicarPage> {
                           Icon(
                             Icons.add_a_photo_rounded,
                             size: 44,
-                            color: AppTheme.mediumGreen,
+                            color: AppTheme.primario,
                           ),
                           SizedBox(height: 8),
                           Text(
@@ -298,7 +297,7 @@ class _PublicarPageState extends State<PublicarPage> {
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
-                              color: AppTheme.primaryGreen,
+                              color: AppTheme.primario,
                             ),
                           ),
                           SizedBox(height: 4),
@@ -319,19 +318,14 @@ class _PublicarPageState extends State<PublicarPage> {
                 padding: EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
                   _errorFoto!,
-                  style: TextStyle(
-                    color: Colors.redAccent,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: Colors.redAccent, fontSize: 12),
                 ),
               ),
             ],
             SizedBox(height: 16),
             DropdownButtonFormField<String>(
               initialValue: _tipoSeleccionado,
-              decoration: InputDecoration(
-                labelText: 'Tipo de publicación *',
-              ),
+              decoration: InputDecoration(labelText: 'Tipo de publicación *'),
               items: [
                 DropdownMenuItem(
                   value: 'Perdido',
@@ -373,7 +367,7 @@ class _PublicarPageState extends State<PublicarPage> {
               },
             ),
             SizedBox(height: 14),
-            FutureBuilder<QuerySnapshot>(
+            FutureBuilder<List<String>>(
               future: _categoriasFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
@@ -393,20 +387,19 @@ class _PublicarPageState extends State<PublicarPage> {
                   );
                 }
 
-                final docs = snapshot.data!.docs;
+                final List<String> categorias = snapshot.data!;
 
                 return DropdownButtonFormField<String>(
                   initialValue: _categoriaSeleccionada,
-                  decoration: InputDecoration(
-                    labelText: 'Categoría *',
-                  ),
-                  items: docs.map((doc) {
-                    final nombreCat = doc['nombre'].toString();
-                    return DropdownMenuItem<String>(
-                      value: nombreCat,
-                      child: Text(nombreCat),
-                    );
-                  }).toList(),
+                  decoration: const InputDecoration(labelText: 'Categoría *'),
+                  items: categorias
+                      .map(
+                        (String nombreCat) => DropdownMenuItem<String>(
+                          value: nombreCat,
+                          child: Text(nombreCat),
+                        ),
+                      )
+                      .toList(),
                   validator: (valor) {
                     if (valor == null || valor.isEmpty) {
                       return 'Seleccione una categoría';
@@ -461,7 +454,6 @@ class _PublicarPageState extends State<PublicarPage> {
                 labelText: 'Descripción detallada *',
                 hintText: 'Color, marca, señas particulares o cómo contactarte',
                 alignLabelWithHint: true,
-                
               ),
               validator: (valor) {
                 if (valor == null || valor.trim().isEmpty) {
@@ -485,9 +477,7 @@ class _PublicarPageState extends State<PublicarPage> {
                         ),
                       )
                     : Icon(Icons.publish_rounded),
-                label: Text(
-                  _guardando ? 'Publicando...' : 'Publicar Objeto',
-                ),
+                label: Text(_guardando ? 'Publicando...' : 'Publicar Objeto'),
               ),
             ),
             SizedBox(height: 24),

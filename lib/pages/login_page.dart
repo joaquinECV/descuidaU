@@ -1,6 +1,6 @@
+import 'package:descuidau/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
-import '../theme/app_theme.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -41,133 +41,132 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 28, vertical: 20),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Image.asset(
-                    'assets/images/app_logo.png',
-                    width: 280,
-                    fit: BoxFit.contain,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 28, vertical: 20),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset(
+                  'assets/images/app_logo.png',
+                  width: 280,
+                  fit: BoxFit.contain,
+                ),
+                SizedBox(height: 10),
+                Text(
+                  'Objetos perdidos y encontrados en tu sede',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 15, color: Colors.grey.shade600),
+                ),
+                SizedBox(height: 36),
+                Container(
+                  padding: EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: AppTheme.fondo,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: AppTheme.secundario.withValues(alpha: 0.18),
+                    ),
                   ),
-                  SizedBox(height: 10),
-                  Text(
-                    'Objetos perdidos y encontrados en tu sede',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 15, color: Colors.grey.shade600),
-                  ),
-                  SizedBox(height: 36),
-                  Container(
-                    padding: EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: AppTheme.softBackground,
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(
-                        color: AppTheme.mediumGreen.withValues(alpha: 0.18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Bienvenido/a',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.primario,
+                        ),
                       ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          'Bienvenido/a',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 21,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryGreen,
-                          ),
+                      SizedBox(height: 8),
+                      Text(
+                        'Ingresa con tu cuenta de Google',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey.shade700,
+                          height: 1.4,
                         ),
-                        SizedBox(height: 8),
-                        Text(
-                          'Ingresa con tu cuenta de Google',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey.shade700,
-                            height: 1.4,
+                      ),
+                      SizedBox(height: 24),
+                      if (_mensajeError != null) ...[
+                        Container(
+                          padding: EdgeInsets.all(12),
+                          margin: EdgeInsets.only(bottom: 16),
+                          decoration: BoxDecoration(
+                            color: AppTheme.perdidoFondo,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: AppTheme.perdido.withValues(alpha: 0.4),
+                            ),
                           ),
-                        ),
-                        SizedBox(height: 24),
-                        if (_mensajeError != null) ...[
-                          Container(
-                            padding: EdgeInsets.all(12),
-                            margin: EdgeInsets.only(bottom: 16),
-                            decoration: BoxDecoration(
-                              color: AppTheme.perdidoBg,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color:
-                                    AppTheme.perdidoColor.withValues(alpha: 0.4),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.error_outline,
+                                color: AppTheme.perdido,
+                                size: 20,
                               ),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.error_outline,
-                                  color: AppTheme.perdidoColor,
-                                  size: 20,
-                                ),
-                                SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    _mensajeError!,
-                                    style: TextStyle(
-                                      color: AppTheme.perdidoColor,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                        _cargando
-                            ? Center(
-                                child: Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 12),
-                                  child: CircularProgressIndicator(),
-                                ),
-                              )
-                            : OutlinedButton.icon(
-                                onPressed: _iniciarSesionConGoogle,
-                                style: OutlinedButton.styleFrom(
-                                  padding: EdgeInsets.symmetric(
-                                    vertical: 15,
-                                    horizontal: 16,
-                                  ),
-                                  side: BorderSide(
-                                    color: AppTheme.mediumGreen,
-                                    width: 1.5,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                  backgroundColor: Colors.white,
-                                ),
-                                icon: Image.asset(
-                                  'assets/images/google_logo.png',
-                                  height: 22,
-                                  width: 22,
-                                ),
-                                label: Text(
-                                  'Continuar con Google',
+                              SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  _mensajeError!,
                                   style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppTheme.primaryGreen,
+                                    color: AppTheme.perdido,
+                                    fontSize: 13,
                                   ),
                                 ),
                               ),
+                            ],
+                          ),
+                        ),
                       ],
-                    ),
+                      _cargando
+                          ? Center(
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(vertical: 12),
+                                child: CircularProgressIndicator(),
+                              ),
+                            )
+                          : OutlinedButton.icon(
+                              onPressed: _iniciarSesionConGoogle,
+                              style: OutlinedButton.styleFrom(
+                                padding: EdgeInsets.symmetric(
+                                  vertical: 15,
+                                  horizontal: 16,
+                                ),
+                                side: BorderSide(
+                                  color: AppTheme.secundario,
+                                  width: 1.5,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                backgroundColor: Colors.white,
+                              ),
+                              icon: Image.asset(
+                                'assets/images/google_logo.png',
+                                height: 22,
+                                width: 22,
+                              ),
+                              label: Text(
+                                'Continuar con Google',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.primario,
+                                ),
+                              ),
+                            ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
+        ),
       ),
     );
   }
