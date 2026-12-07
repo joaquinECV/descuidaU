@@ -1,60 +1,93 @@
-import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:descuidau/models/publicacion.dart';
 
+/// Acceso a Cloud Firestore para las publicaciones y sus categorías.
+///
+/// Es la única capa que conoce nombres de colecciones y tipos de Firestore;
+/// hacia la UI siempre expone el modelo tipado [Publicacion].
 class FsService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  Stream<QuerySnapshot> getPublicacionesStream() {
-    return _db
-        .collection('publicaciones')
+  /// Colección de reportes de objetos perdidos y encontrados.
+  static const String coleccionPublicaciones = 'publicaciones';
+
+  /// Colección de categorías disponibles para el formulario.
+  ///
+  /// El nombre debe coincidir con `firestore.rules` y con el README.
+  static const String coleccionCategorias = 'categoria';
+
+  CollectionReference<Map<String, dynamic>> get _publicaciones =>
+      _db.collection(coleccionPublicaciones);
+
+  /// Feed general, ordenado por fecha de creación descendente.
+  Stream<List<Publicacion>> getPublicacionesStream() {
+    return _publicaciones
         .orderBy('fechaCreacion', descending: true)
-        .snapshots();
+        .snapshots()
+        .map(_aPublicaciones);
   }
 
-  Stream<QuerySnapshot> getMisPublicacionesStream(String uid) {
-    return _db
-        .collection('publicaciones')
-        .where('autorUid', isEqualTo: uid)
-        .snapshots();
-  }
-
-  Future<QuerySnapshot> getCategorias() {
-    return _db.collection('categoria').orderBy('nombre').get();
-  }
-
-  Future<void> crearPublicacion({
-    required String titulo,
-    required String descripcion,
-    required String tipo,
-    required String categoria,
-    required String lugar,
-    required String fechaHora,
-    required Uint8List fotoBytes,
-    required String autorNombre,
-    required String autorUid,
-  }) {
-    return _db.collection('publicaciones').add({
-      'titulo': titulo,
-      'descripcion': descripcion,
-      'tipo': tipo,
-      'categoria': categoria,
-      'lugar': lugar,
-      'fechaHora': fechaHora,
-      'foto': Blob(fotoBytes),
-      'estado': 'Vigente',
-      'autorNombre': autorNombre,
-      'autorUid': autorUid,
-      'fechaCreacion': FieldValue.serverTimestamp(),
+  /// Publicaciones del usuario autenticado.
+  ///
+  /// El orden se resuelve en el cliente para no exigir un índice compuesto
+  /// (`autorUid` + `fechaCreacion`) en Firestore.
+  Stream<List<Publicacion>> getMisPublicacionesStream(String uid) {
+    return _publicaciones.where('autorUid', isEqualTo: uid).snapshots().map((
+      QuerySnapshot<Map<String, dynamic>> snapshot,
+    ) {
+      final List<Publicacion> publicaciones = _aPublicaciones(snapshot);
+      publicaciones.sort(_masRecientePrimero);
+      return publicaciones;
     });
   }
 
+  /// Nombres de las categorías, ordenados alfabéticamente.
+  Future<List<String>> getCategorias() async {
+    final QuerySnapshot<Map<String, dynamic>> snapshot = await _db
+        .collection(coleccionCategorias)
+        .orderBy('nombre')
+        .get();
+
+    return snapshot.docs
+        .map(
+          (QueryDocumentSnapshot<Map<String, dynamic>> doc) =>
+              doc.data()['nombre'],
+        )
+        .whereType<String>()
+        .toList(growable: false);
+  }
+
+  /// Persiste una publicación nueva y devuelve su referencia.
+  Future<DocumentReference<Map<String, dynamic>>> crearPublicacion(
+    Publicacion publicacion,
+  ) {
+    return _publicaciones.add(publicacion.toMap());
+  }
+
+  /// Marca una publicación como devuelta.
   Future<void> marcarComoDevuelto(String id) {
-    return _db.collection('publicaciones').doc(id).update({
-      'estado': 'Devuelto',
+    return _publicaciones.doc(id).update(<String, dynamic>{
+      'estado': EstadoPublicacion.devuelto.codigo,
     });
   }
 
+  /// Elimina definitivamente una publicación.
   Future<void> borrarPublicacion(String id) {
-    return _db.collection('publicaciones').doc(id).delete();
+    return _publicaciones.doc(id).delete();
+  }
+
+  static List<Publicacion> _aPublicaciones(
+    QuerySnapshot<Map<String, dynamic>> snapshot,
+  ) {
+    return snapshot.docs.map(Publicacion.fromFirestore).toList(growable: false);
+  }
+
+  static int _masRecientePrimero(Publicacion a, Publicacion b) {
+    final Timestamp? fechaA = a.fechaCreacion;
+    final Timestamp? fechaB = b.fechaCreacion;
+    if (fechaA == null && fechaB == null) return 0;
+    if (fechaA == null) return 1;
+    if (fechaB == null) return -1;
+    return fechaB.compareTo(fechaA);
   }
 }

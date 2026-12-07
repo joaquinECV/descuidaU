@@ -1,32 +1,26 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:descuidau/constants.dart';
+import 'package:descuidau/models/publicacion.dart';
+import 'package:descuidau/services/auth_service.dart';
+import 'package:descuidau/services/fs_service.dart';
+import 'package:descuidau/theme/app_theme.dart';
 import 'package:flutter/material.dart';
-import '../services/auth_service.dart';
-import '../services/fs_service.dart';
-import 'dart:typed_data';
 
 class DetallePage extends StatefulWidget {
-  const DetallePage({
-    super.key,
-    required this.publicacionId,
-    required this.data,
-  });
+  const DetallePage({super.key, required this.publicacion});
 
-  final String publicacionId;
-  final Map<String, dynamic> data;
+  final Publicacion publicacion;
 
   @override
   State<DetallePage> createState() => _DetallePageState();
 }
 
 class _DetallePageState extends State<DetallePage> {
-  late String _estado;
+  late Publicacion _publicacion;
   bool _procesando = false;
 
   @override
   void initState() {
     super.initState();
-    _estado = widget.data['estado'] ?? 'Vigente';
+    _publicacion = widget.publicacion;
   }
 
   Future<void> _marcarDevuelto() async {
@@ -35,16 +29,18 @@ class _DetallePageState extends State<DetallePage> {
     });
 
     try {
-      await FsService().marcarComoDevuelto(widget.publicacionId);
+      await FsService().marcarComoDevuelto(_publicacion.id);
       if (!mounted) return;
       setState(() {
-        _estado = 'Devuelto';
+        _publicacion = _publicacion.copiarCon(
+          estado: EstadoPublicacion.devuelto,
+        );
         _procesando = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${widget.data['titulo']} ha sido devuelto'),
-          backgroundColor: kSecondaryColor,
+          content: Text('${_publicacion.titulo} ha sido devuelto'),
+          backgroundColor: AppTheme.secundario,
         ),
       );
     } catch (e) {
@@ -53,9 +49,9 @@ class _DetallePageState extends State<DetallePage> {
         _procesando = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('No se pudo actualizar el estado.'),
-          backgroundColor: kPrimaryColor,
+          backgroundColor: AppTheme.primario,
         ),
       );
     }
@@ -65,21 +61,19 @@ class _DetallePageState extends State<DetallePage> {
     final bool? confirmar = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Eliminar publicación'),
-        content: Text(
+        title: const Text('Eliminar publicación'),
+        content: const Text(
           '¿Estás seguro de que deseas borrar esta publicación? Se eliminará permanentemente.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('Cancelar'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: kPerdidoColor,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.perdido),
             onPressed: () => Navigator.pop(context, true),
-            child: Text('Eliminar'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -92,13 +86,11 @@ class _DetallePageState extends State<DetallePage> {
     });
 
     try {
-      await FsService().borrarPublicacion(widget.publicacionId);
+      await FsService().borrarPublicacion(_publicacion.id);
       if (!mounted) return;
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Publicación eliminada correctamente.'),
-        ),
+        const SnackBar(content: Text('Publicación eliminada correctamente.')),
       );
     } catch (e) {
       if (!mounted) return;
@@ -106,61 +98,39 @@ class _DetallePageState extends State<DetallePage> {
         _procesando = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('Error al eliminar la publicación.'),
-          backgroundColor: kPerdidoColor,
+          backgroundColor: AppTheme.perdido,
         ),
       );
     }
   }
 
-  Uint8List? _obtenerBytesFoto(dynamic valorFoto) {
-    if (valorFoto is Blob) return valorFoto.bytes;
-    if (valorFoto is Uint8List) return valorFoto;
-    if (valorFoto is List) {
-      return Uint8List.fromList(valorFoto.cast<int>());
-    }
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final String titulo = widget.data['titulo'] ?? 'Sin título';
-    final String descripcion = widget.data['descripcion'] ?? '';
-    final String tipo = widget.data['tipo'] ?? 'Perdido';
-    final String categoria = widget.data['categoria'] ?? 'Otros';
-    final String lugar = widget.data['lugar'] ?? 'No especificado';
-    final String fechaHora = widget.data['fechaHora'] ?? '';
-    final String autorNombre = widget.data['autorNombre'] ?? 'Usuario Campus';
-    final String autorUid = widget.data['autorUid'] ?? '';
-    final Uint8List? fotoBytes = _obtenerBytesFoto(widget.data['foto']);
+    final Publicacion publicacion = _publicacion;
     final String? uidActual = AuthService().currentUser?.uid;
-    final bool esAutor = uidActual != null && uidActual == autorUid;
-    final bool esDevuelto = _estado == 'Devuelto';
-    final bool esPerdido = tipo == 'Perdido';
+    final bool esAutor = publicacion.esAutor(uidActual);
+    final bool esDevuelto = publicacion.esDevuelto;
+    final bool esPerdido = publicacion.esPerdido;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Detalle del Objeto'),
-      ),
+      appBar: AppBar(title: const Text('Detalle del Objeto')),
       body: ListView(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         children: [
           Container(
             width: double.infinity,
-            constraints: BoxConstraints(maxHeight: 340),
+            constraints: const BoxConstraints(maxHeight: 340),
             decoration: BoxDecoration(
               color: Colors.black87,
               borderRadius: BorderRadius.circular(18),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(18),
-              child: fotoBytes != null
-                  ? Image.memory(
-                      fotoBytes,
-                      fit: BoxFit.contain,
-                    )
-                  : SizedBox(
+              child: publicacion.foto != null
+                  ? Image.memory(publicacion.foto!, fit: BoxFit.contain)
+                  : const SizedBox(
                       height: 220,
                       child: Center(
                         child: Icon(
@@ -172,35 +142,39 @@ class _DetallePageState extends State<DetallePage> {
                     ),
             ),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           Row(
             children: [
               Container(
-                padding:
-                    EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
-                  color: esPerdido ? kPerdidoBgColor : kEncontradoBgColor,
+                  color: esPerdido
+                      ? AppTheme.perdidoFondo
+                      : AppTheme.encontradoFondo,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  tipo.toUpperCase(),
+                  publicacion.tipo.codigo.toUpperCase(),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
-                    color: esPerdido
-                        ? kPerdidoColor
-                        : kEncontradoColor,
+                    color: esPerdido ? AppTheme.perdido : AppTheme.encontrado,
                   ),
                 ),
               ),
-              SizedBox(width: 10),
+              const SizedBox(width: 10),
               Container(
-                padding:
-                    EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: esDevuelto
-                      ? kDevueltoBgColor
-                      : Color(0xFFE0F2F1),
+                      ? AppTheme.devueltoFondo
+                      : AppTheme.vigenteFondo,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
@@ -209,19 +183,15 @@ class _DetallePageState extends State<DetallePage> {
                     Icon(
                       esDevuelto ? Icons.check_circle : Icons.schedule,
                       size: 16,
-                      color: esDevuelto
-                          ? kDevueltoColor
-                          : kAccentColor,
+                      color: esDevuelto ? AppTheme.devuelto : AppTheme.acento,
                     ),
-                    SizedBox(width: 6),
+                    const SizedBox(width: 6),
                     Text(
-                      _estado,
+                      publicacion.estado.codigo,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
-                        color: esDevuelto
-                            ? kDevueltoColor
-                            : kAccentColor,
+                        color: esDevuelto ? AppTheme.devuelto : AppTheme.acento,
                       ),
                     ),
                   ],
@@ -229,69 +199,137 @@ class _DetallePageState extends State<DetallePage> {
               ),
             ],
           ),
-          SizedBox(height: 14),
+          const SizedBox(height: 14),
           Text(
-            titulo,
-            style: TextStyle(
+            publicacion.titulo,
+            style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
             ),
           ),
-          SizedBox(height: 14),
+          const SizedBox(height: 14),
           Card(
             margin: EdgeInsets.zero,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Column(
                 children: [
                   ListTile(
-                    title: Text('Categoría', style: TextStyle(fontSize: 12, color: Colors.grey.shade600),),
-                    subtitle: Text(categoria, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.black87),),
-                    leading: Icon(Icons.category, size: 20, color: kSecondaryColor),
+                    title: Text(
+                      'Categoría',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      publicacion.categoria,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    leading: const Icon(
+                      Icons.category,
+                      size: 20,
+                      color: AppTheme.secundario,
+                    ),
                   ),
-                  Divider(),
+                  const Divider(),
                   ListTile(
-                    title: Text('Lugar', style: TextStyle(fontSize: 12, color: Colors.grey.shade600),),
-                    subtitle: Text(lugar, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.black87),),
-                    leading: Icon(Icons.place_outlined, size: 20, color: kSecondaryColor),
+                    title: Text(
+                      'Lugar',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      publicacion.lugar,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    leading: const Icon(
+                      Icons.place_outlined,
+                      size: 20,
+                      color: AppTheme.secundario,
+                    ),
                   ),
-                  Divider(),
+                  const Divider(),
                   ListTile(
-                    title: Text('Fecha y Hora', style: TextStyle(fontSize: 12, color: Colors.grey.shade600),),
-                    subtitle: Text(fechaHora, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.black87),),
-                    leading: Icon(Icons.access_time_outlined, size: 20, color: kSecondaryColor),
+                    title: Text(
+                      'Fecha y Hora',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      publicacion.fechaHora,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    leading: const Icon(
+                      Icons.access_time_outlined,
+                      size: 20,
+                      color: AppTheme.secundario,
+                    ),
                   ),
-                  Divider(),
+                  const Divider(),
                   ListTile(
-                    title: Text('Publicado por', style: TextStyle(fontSize: 12, color: Colors.grey.shade600),),
-                    subtitle: Text(autorNombre, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.black87),),
-                    leading: Icon(Icons.person_outline, size: 20, color: kSecondaryColor),
+                    title: Text(
+                      'Publicado por',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      publicacion.autorNombre,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    leading: const Icon(
+                      Icons.person_outline,
+                      size: 20,
+                      color: AppTheme.secundario,
+                    ),
                   ),
                 ],
               ),
             ),
           ),
-          SizedBox(height: 14),
+          const SizedBox(height: 14),
           Card(
             margin: EdgeInsets.zero,
             child: Padding(
-              padding: EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  const Text(
                     'Descripción',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: kPrimaryColor,
+                      color: AppTheme.primario,
                     ),
                   ),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   Text(
-                    descripcion,
-                    style: TextStyle(
+                    publicacion.descripcion,
+                    style: const TextStyle(
                       fontSize: 15,
                       height: 1.45,
                       color: Colors.black87,
@@ -302,50 +340,46 @@ class _DetallePageState extends State<DetallePage> {
             ),
           ),
           if (esAutor) ...[
-            SizedBox(height: 24),
+            const SizedBox(height: 24),
             if (!esDevuelto)
               SizedBox(
                 height: 50,
                 child: FilledButton.icon(
                   onPressed: _procesando ? null : _marcarDevuelto,
                   style: FilledButton.styleFrom(
-                    backgroundColor: kSecondaryColor,
+                    backgroundColor: AppTheme.secundario,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  icon: Icon(Icons.check_circle_outline_rounded),
-                  label: Text('Marcar como Devuelto'),
+                  icon: const Icon(Icons.check_circle_outline_rounded),
+                  label: const Text('Marcar como Devuelto'),
                 ),
               ),
-            if (!esDevuelto) SizedBox(height: 12),
+            if (!esDevuelto) const SizedBox(height: 12),
             SizedBox(
               height: 50,
               child: OutlinedButton.icon(
                 onPressed: _procesando ? null : _confirmarYBorrar,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: kPerdidoColor,
-                  side: BorderSide(
-                    color: kPerdidoColor,
-                    width: 1.5,
-                  ),
+                  foregroundColor: AppTheme.perdido,
+                  side: const BorderSide(color: AppTheme.perdido, width: 1.5),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                icon: Icon(Icons.delete_outline_rounded),
-                label: Text(
+                icon: const Icon(Icons.delete_outline_rounded),
+                label: const Text(
                   'Eliminar Publicación',
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
             ),
           ],
-          SizedBox(height: 24),
+          const SizedBox(height: 24),
         ],
       ),
     );
   }
 }
-

@@ -1,12 +1,12 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:descuidau/constants.dart';
+import 'package:descuidau/models/publicacion.dart';
 import 'package:descuidau/pages/detalle_page.dart';
+import 'package:descuidau/pages/publicar_page.dart';
+import 'package:descuidau/services/auth_service.dart';
+import 'package:descuidau/services/fs_service.dart';
+import 'package:descuidau/theme/app_theme.dart';
+import 'package:descuidau/widgets/publicacion_card.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import '../services/auth_service.dart';
-import '../services/fs_service.dart';
-import '../widgets/publicacion_card.dart';
-import 'publicar_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -24,14 +24,13 @@ class _HomePageState extends State<HomePage> {
     final String nombreUsuario = usuario?.displayName ?? 'Usuario';
     final String uidUsuario = usuario?.uid ?? '';
 
-    final List<Widget> paginas = [
+    final List<Widget> paginas = <Widget>[
       _ListarPublicaciones(
         stream: FsService().getPublicacionesStream(),
         mensajeVacio: 'Aún no hay objetos publicados en la sede.',
       ),
       _ListarPublicaciones(
         stream: FsService().getMisPublicacionesStream(uidUsuario),
-        ordenar: true,
         mensajeVacio: 'Todavía no has publicado ningún objeto.',
       ),
     ];
@@ -41,18 +40,15 @@ class _HomePageState extends State<HomePage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            const Text(
               'descuidaU',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             Text(
               'Hola, $nombreUsuario',
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 13,
-                color: Color(0xFFC8E6C9),
+                color: AppTheme.indicador,
                 fontWeight: FontWeight.w400,
               ),
             ),
@@ -61,28 +57,23 @@ class _HomePageState extends State<HomePage> {
         actions: [
           IconButton(
             tooltip: 'Cerrar sesión',
-            icon: Icon(Icons.logout_rounded),
+            icon: const Icon(Icons.logout_rounded),
             onPressed: () async {
               await AuthService().signOut();
             },
           ),
         ],
       ),
-      body: IndexedStack(
-        index: _paginaSeleccionada,
-        children: paginas,
-      ),
+      body: IndexedStack(index: _paginaSeleccionada, children: paginas),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: kPrimaryColor,
+        backgroundColor: AppTheme.primario,
         foregroundColor: Colors.white,
-        icon: Icon(Icons.add_a_photo_outlined),
-        label: Text('Publicar'),
+        icon: const Icon(Icons.add_a_photo_outlined),
+        label: const Text('Publicar'),
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (context) => PublicarPage(),
-            ),
+            MaterialPageRoute<void>(builder: (context) => const PublicarPage()),
           );
         },
       ),
@@ -93,15 +84,18 @@ class _HomePageState extends State<HomePage> {
             _paginaSeleccionada = indice;
           });
         },
-        destinations: [
+        destinations: const [
           NavigationDestination(
             icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore_rounded, color: kPrimaryColor),
+            selectedIcon: Icon(Icons.explore_rounded, color: AppTheme.primario),
             label: 'Explorar',
           ),
           NavigationDestination(
             icon: Icon(Icons.folder_shared_outlined),
-            selectedIcon: Icon(Icons.folder_shared_rounded, color: kPrimaryColor),
+            selectedIcon: Icon(
+              Icons.folder_shared_rounded,
+              color: AppTheme.primario,
+            ),
             label: 'Mis Publicaciones',
           ),
         ],
@@ -114,24 +108,22 @@ class _ListarPublicaciones extends StatelessWidget {
   const _ListarPublicaciones({
     required this.stream,
     required this.mensajeVacio,
-    this.ordenar = false,
   });
 
-  final Stream<QuerySnapshot> stream;
+  final Stream<List<Publicacion>> stream;
   final String mensajeVacio;
-  final bool ordenar;
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<QuerySnapshot>(
+    return StreamBuilder<List<Publicacion>>(
       stream: stream,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator());
         }
 
         if (snapshot.hasError) {
-          return Center(
+          return const Center(
             child: Padding(
               padding: EdgeInsets.all(24),
               child: Text(
@@ -142,23 +134,13 @@ class _ListarPublicaciones extends StatelessWidget {
           );
         }
 
-        final docs = List<QueryDocumentSnapshot>.from(snapshot.data?.docs ?? []);
+        final List<Publicacion> publicaciones =
+            snapshot.data ?? const <Publicacion>[];
 
-        if (ordenar && docs.length > 1) {
-          docs.sort((a, b) {
-            final dataA = a.data() as Map<String, dynamic>;
-            final dataB = b.data() as Map<String, dynamic>;
-            final Timestamp? fechaA = dataA['fechaCreacion'] as Timestamp?;
-            final Timestamp? fechaB = dataB['fechaCreacion'] as Timestamp?;
-            if (fechaA == null || fechaB == null) return 0;
-            return fechaB.compareTo(fechaA);
-          });
-        }
-
-        if (docs.isEmpty) {
+        if (publicaciones.isEmpty) {
           return Center(
             child: Padding(
-              padding: EdgeInsets.all(32),
+              padding: const EdgeInsets.all(32),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -167,14 +149,11 @@ class _ListarPublicaciones extends StatelessWidget {
                     size: 64,
                     color: Colors.grey.shade400,
                   ),
-                  SizedBox(height: 12),
+                  const SizedBox(height: 12),
                   Text(
                     mensajeVacio,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.grey.shade600,
-                    ),
+                    style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
                   ),
                 ],
               ),
@@ -183,22 +162,18 @@ class _ListarPublicaciones extends StatelessWidget {
         }
 
         return ListView.builder(
-          padding: EdgeInsets.only(top: 8, bottom: 88),
-          itemCount: docs.length,
+          padding: const EdgeInsets.only(top: 8, bottom: 88),
+          itemCount: publicaciones.length,
           itemBuilder: (context, index) {
-            final doc = docs[index];
-            final data = doc.data() as Map<String, dynamic>;
+            final Publicacion publicacion = publicaciones[index];
 
             return PublicacionCard(
-              data: data,
+              publicacion: publicacion,
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (context) => DetallePage(
-                      publicacionId: doc.id,
-                      data: data,
-                    ),
+                  MaterialPageRoute<void>(
+                    builder: (context) => DetallePage(publicacion: publicacion),
                   ),
                 );
               },
