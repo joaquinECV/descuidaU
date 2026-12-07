@@ -59,6 +59,7 @@ key.properties
 
 # Local tools & dumps
 .opencode/
+.github/modernize/
 opencode.json
 skills-lock.json
 descuidau.xml
