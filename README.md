@@ -140,7 +140,7 @@ El nombre de la colección es **`categoria`** (singular) y se usa de forma consi
 
 ### Requisitos
 
-* Flutter **3.44+** (Dart **3.12+**)
+* Flutter **3.47.0** (Dart **3.13+**), la versión fijada en CI
 * Un proyecto de Firebase con **Authentication (proveedor Google)** y **Cloud Firestore** habilitados
 * Android Studio / Xcode según la plataforma destino
 
@@ -184,7 +184,7 @@ flutter analyze
 flutter test
 ```
 
-La integración continua (`.github/workflows/flutter.yml`) ejecuta formato, `flutter analyze --fatal-infos` y `flutter test` en cada push y pull request hacia `main`.
+La integración continua (`.github/workflows/flutter.yml`) fija Flutter **3.47.0** y ejecuta, en cada push y pull request hacia `main`: verificación de formato (`dart format --set-exit-if-changed`), `flutter analyze --no-fatal-infos` (los *warnings* y errores sí fallan) y `flutter test`.
 
 Las pruebas **no requieren una instancia activa de Firebase**: el modelo se construye desde mapas y el widget recibe el modelo ya tipado.
 

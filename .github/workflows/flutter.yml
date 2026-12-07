@@ -22,13 +22,14 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
+      # Versión fijada para que el analyzer y los tests sean reproducibles:
+      # `stable` avanza solo y rompe el gate sin cambios en el código.
       - name: Configurar Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.0'
-          channel: stable
           cache: true
 
       - name: Instalar dependencias
