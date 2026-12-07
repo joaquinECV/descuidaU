@@ -16,8 +16,6 @@
 
 **descuidaU** es una aplicación móvil multiplataforma desarrollada en **Flutter** y respaldada por **Firebase**, diseñada para centralizar en tiempo real los reportes de objetos extraviados (*Perdido*) y hallados (*Encontrado*) dentro de la sede universitaria.
 
-Este proyecto fue desarrollado como evaluación de la asignatura **Desarrollo de Aplicaciones Móviles** en la **Universidad Técnica Federico Santa María**.
-
 ---
 
 ## Funcionalidades Principales
@@ -187,13 +185,6 @@ flutter test
 La integración continua (`.github/workflows/flutter.yml`) fija Flutter **3.47.0** y ejecuta, en cada push y pull request hacia `main`: verificación de formato (`dart format --set-exit-if-changed`), `flutter analyze --no-fatal-infos` (los *warnings* y errores sí fallan) y `flutter test`.
 
 Las pruebas **no requieren una instancia activa de Firebase**: el modelo se construye desde mapas y el widget recibe el modelo ya tipado.
-
----
-
-## Autor
-
-**Joaquín Eduardo Contreras Valenzuela**  
-Estudiante de Informática y Desarrollo de Software — Universidad Técnica Federico Santa María (2026)
 
 ---
 
